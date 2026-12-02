@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "verbatim-check"
+version = "0.1.0"
+description = "Check a draft against its sources, word for word."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [{ name = "Saiqiang Feng" }]
+
+[project.scripts]
+verbatim-check = "verbatim_check.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

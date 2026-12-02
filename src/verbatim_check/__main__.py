@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .checker import Result, Source, check_claims
 from .extract import extract_claims
+from .ratios import check_comparison, comparison_claim, extract_comparisons
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -55,6 +56,18 @@ def main(argv: list[str] | None = None) -> int:
     claims = extract_claims(draft_text)
     results = check_claims(claims, sources)
 
+    # Ratio claims are recomputed from the draft's own numbers; the
+    # numbers themselves are already checked verbatim above.
+    for comp in extract_comparisons(draft_text):
+        passed, actual = check_comparison(comp)
+        note = (
+            f"{_fmt_num(comp.part)}/{_fmt_num(comp.whole)} = {actual:.1%}, "
+            f"claimed {comp.claimed:.1%}"
+        )
+        results.append(
+            Result(claim=comparison_claim(comp), passed=passed, evidence=None, note=note)
+        )
+
     if args.json:
         print(json.dumps([_result_json(r) for r in results], ensure_ascii=False, indent=2))
     else:
@@ -71,19 +84,31 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _result_json(result: Result) -> dict:
-    return {
+    out = {
         "kind": result.claim.kind,
         "text": result.claim.text,
         "draft_line": result.claim.line,
         "passed": result.passed,
         "evidence": result.evidence,
     }
+    if result.note is not None:
+        out["note"] = result.note
+    return out
+
+
+def _fmt_num(value: float) -> str:
+    return f"{value:g}"
 
 
 def _print_text(results: list[Result]) -> None:
     for r in results:
         status = "PASS" if r.passed else "FAIL"
-        where = r.evidence if r.evidence else "not found in any source"
+        if r.note is not None:
+            where = r.note
+        elif r.evidence:
+            where = r.evidence
+        else:
+            where = "not found in any source"
         print(f"{status}  {r.claim.text}  {where}")
 
 

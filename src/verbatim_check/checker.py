@@ -40,6 +40,7 @@ class Result:
     claim: Claim
     passed: bool
     evidence: str | None  # "path:line" of the first verbatim match
+    note: str | None = None  # computed detail, e.g. a ratio's arithmetic
 
 
 def check_claims(claims: list[Claim], sources: list[Source]) -> list[Result]:

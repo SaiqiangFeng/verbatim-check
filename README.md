@@ -44,7 +44,7 @@ Try it yourself: `python -m verbatim_check examples/draft.md -s examples/source.
 
 Exit code is `0` when every claim passes, `1` otherwise.
 
-## What it checks (v0.1)
+## What it checks (v0.2)
 
 - **Quoted phrases** — text inside `"..."`, `"..."`, `"..."`, `"..."`,
   `「...」`, `『...』`, `‘...’`, and `“...”`. Minimum 4 characters.
@@ -53,14 +53,20 @@ Exit code is `0` when every claim passes, `1` otherwise.
 
 Matching is verbatim after collapsing whitespace; a number must match
 exactly as written, so `255` does not pass because a source says `254`.
+- **Ratios** — a fraction or percent stated in words (`四分之一`,
+  `25%`, `两倍`) is recomputed from the two nearest preceding numbers
+  on the same line, within a 5% relative tolerance. `255/1000 = 25.5%`
+  passes as a quarter and fails as a half. This catches exactly the
+  kind of error that slipped into an early draft once: "不到四分之一"
+  for a value that was in fact just over a quarter.
 
 ## What it does not check (yet)
 
-- Ratios and comparisons (`X is a quarter of Y`) — recompute those by
-  hand for now; the tool flags the raw numbers but does not verify the
-  arithmetic.
 - Paraphrases — by design. If a claim is not worded exactly as the
   source, it fails, and the draft should quote the source or drop it.
+- Ratios in English word order ("a quarter of 1000") and "more / less
+  by X%" comparisons — the ratio check only reads Chinese word order,
+  with both numbers before the fraction.
 - Images, audio and video — collect those originals separately and
   cite them by file or link.
 
